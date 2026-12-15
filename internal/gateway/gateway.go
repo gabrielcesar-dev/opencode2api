@@ -838,5 +838,7 @@ func (g *Gateway) copyErrorResponse(w http.ResponseWriter, protocol wire.Protoco
 	}
 	// Error bodies may echo the credential that the upstream rejected. Decode
 	// first so escaped JSON strings receive the same redaction as plain text.
-	wire.WriteError(w, protocol, resp.StatusCode, g.redactor.String(message), "upstream_error", requestID)
+	redacted := g.redactor.String(message)
+	g.logger.Warn("upstream error relayed to client", "component", "upstream", "event", "upstream_error_relayed", "request_id", requestID, "status", resp.StatusCode, "message", redacted)
+	wire.WriteError(w, protocol, resp.StatusCode, redacted, "upstream_error", requestID)
 }
